@@ -72,18 +72,25 @@
         document.getElementById("main-loc").textContent = " in " + suburb;
       }
 
-      function lookupLocation(lat, lon) {
-        var url = "https://bigdatacloud.net";
-        if (lat !== null && lon !== null) {
-          url += "&latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon);
-        }
-        fetch(url)
+      function ipFallback() {
+        fetch("https://ipwho.is")
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.success && d.city) setSuburb(d.city); })
+          .catch(function () {});
+      }
+
+      function coordsToSuburb(lat, lon) {
+        var url = "https://openstreetmap.org" +
+          encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
+        fetch(url, { headers: { "Accept-Language": "en-AU,en" } })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            var place = d.locality || d.city;
+            var a = (d && d.address) || {};
+            var place = a.suburb || a.town || a.village || a.city_district || a.municipality || a.city;
             if (place) setSuburb(place);
+            else ipFallback();
           })
-          .catch(function () {});
+          .catch(ipFallback);
       }
 
       var q = new URLSearchParams(window.location.search).get("suburb");
@@ -95,15 +102,15 @@
       if ("geolocation" in navigator) {
         navigator.geolocation.getCurrentPosition(
           function (pos) {
-            lookupLocation(pos.coords.latitude, pos.coords.longitude);
+            coordsToSuburb(pos.coords.latitude, pos.coords.longitude);
           },
           function () {
-            lookupLocation(null, null);
+            ipFallback();
           },
-          { enableHighAccuracy: true, timeout: 6000, maximumAge: 300000 }
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
         );
       } else {
-        lookupLocation(null, null);
+        ipFallback();
       }
     })();
   </script>

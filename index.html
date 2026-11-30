@@ -65,25 +65,46 @@
 
   <script>
     (function () {
-      function setCity(city) {
-        if (!city) return;
-        document.title = "Level 2 Electrical in " + city;
-        document.getElementById("top-loc").textContent = " in " + city;
-        document.getElementById("main-loc").textContent = " in " + city;
+      function setSuburb(suburb) {
+        if (!suburb) return;
+        document.title = "Level 2 Electrical in " + suburb;
+        document.getElementById("top-loc").textContent = " in " + suburb;
+        document.getElementById("main-loc").textContent = " in " + suburb;
+      }
+
+      function lookupLocation(lat, lon) {
+        var url = "https://bigdatacloud.net";
+        if (lat !== null && lon !== null) {
+          url += "&latitude=" + encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon);
+        }
+        fetch(url)
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var place = d.locality || d.city;
+            if (place) setSuburb(place);
+          })
+          .catch(function () {});
       }
 
       var q = new URLSearchParams(window.location.search).get("suburb");
-      if (q) { setCity(q); return; }
+      if (q) {
+        setSuburb(q);
+        return;
+      }
 
-      try {
-        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-        if (tz.indexOf("/") > -1) setCity(tz.split("/").pop().replace(/_/g, " "));
-      } catch (e) {}
-
-      fetch("https://bigdatacloud.net")
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d.locality || d.city) setCity(d.locality || d.city); })
-        .catch(function () {});
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            lookupLocation(pos.coords.latitude, pos.coords.longitude);
+          },
+          function () {
+            lookupLocation(null, null);
+          },
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 300000 }
+        );
+      } else {
+        lookupLocation(null, null);
+      }
     })();
   </script>
 

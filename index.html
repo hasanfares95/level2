@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Prevent browser from serving old cached versions -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title id="meta-title">24/7 Level 2 Electrician in Sydney</title>
   <style>
     :root {
@@ -333,58 +337,80 @@
       }
     }
 
-    async function resolveSuburbFromIPCoords(lat, lon) {
+    async function resolveSuburbFromCoords(lat, lon) {
       try {
         const url = `https://openstreetmap.org{lat}&lon=${lon}&zoom=16`;
         const res = await fetch(url, { headers: { "Accept-Language": "en" } });
         if (res.ok) {
           const data = await res.json();
           const addr = data.address || {};
-          return addr.suburb || addr.town || addr.village || addr.neighbourhood || null;
+          return addr.suburb || addr.town || addr.village || addr.neighbourhood || addr.city || null;
         }
       } catch (e) {}
       return null;
     }
 
     async function detectSuburbByIP() {
-      let ipCity = null;
+      // Optional: allow ?suburb=Parramatta in the URL for Google Ads / testing
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("suburb")) {
+        applySuburbToPage(params.get("suburb"));
+        return;
+      }
+
+      let detectedCity = null;
       let lat = null;
       let lon = null;
 
-      // 1. Primary IP Lookup: ipwho.is
+      // Provider 1: FreeIPAPI (VPN-friendly)
       try {
-        const res1 = await fetch("https://ipwho.is");
-        if (res1.ok) {
-          const d1 = await res1.json();
-          if (d1 && d1.success) {
-            ipCity = d1.city;
-            lat = d1.latitude;
-            lon = d1.longitude;
-          }
-        }
-      } catch (e) {}
-
-      // 2. Backup IP Lookup: ipapi.co
-      if (!ipCity) {
-        try {
-          const res2 = await fetch("https://ipapi.co");
-          if (res2.ok) {
-            const d2 = await res2.json();
-            ipCity = d2.city;
+const r1 = await fetch("freeipapi.com", { cache: "no-store" });
+if (r1.ok) {
+const d1 = await r1.json();
+if (d1 && d1.cityName) {
+detectedCity = d1.cityName;
+lat = d1.latitude;
+lon = d1.longitude;
+}
+}
+} catch (e) {}
+// Provider 2: ipwho.is
+if (!detectedCity) {
+try {
+const r2 = await fetch("ipwho.is", { cache: "no-store" });
+if (r2.ok) {
+const d2 = await r2.json();
+if (d2 && d2.success && d2.city) {
+detectedCity = d2.city;
 lat = d2.latitude;
 lon = d2.longitude;
 }
+}
 } catch (e) {}
 }
-// 3. Refine IP coordinates to the specific suburb if available
+// Provider 3: ipapi.co
+if (!detectedCity) {
+try {
+const r3 = await fetch("ipapi.co", { cache: "no-store" });
+if (r3.ok) {
+const d3 = await r3.json();
+if (d3 && d3.city) {
+detectedCity = d3.city;
+lat = d3.latitude;
+lon = d3.longitude;
+}
+}
+} catch (e) {}
+}
+// Refine IP coordinates into a suburb name if available
 if (lat && lon) {
-const exactSuburb = await resolveSuburbFromIPCoords(lat, lon);
-if (exactSuburb) {
-applySuburbToPage(exactSuburb);
+const suburb = await resolveSuburbFromCoords(lat, lon);
+if (suburb) {
+applySuburbToPage(suburb);
 return;
 }
 }
-applySuburbToPage(ipCity || "Sydney");
+applySuburbToPage(detectedCity || "Sydney");
 }
 function handleFormSubmit(e) {
 e.preventDefault();

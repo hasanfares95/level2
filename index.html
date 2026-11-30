@@ -314,6 +314,8 @@
   </main>
 
   <script>
+    let lastAutoSuburb = "";
+
     function applySuburbToPage(suburbName) {
       const cleanSuburb = (suburbName || "").trim() || "Sydney";
       document.title = `24/7 Level 2 Electrician in ${cleanSuburb}`;
@@ -325,51 +327,69 @@
       });
 
       const suburbInput = document.getElementById("cust-suburb");
-      if (suburbInput && !suburbInput.value) {
+      if (suburbInput && (!suburbInput.value || suburbInput.value === lastAutoSuburb)) {
         suburbInput.value = cleanSuburb;
+        lastAutoSuburb = cleanSuburb;
       }
     }
 
-    async function detectVisitorSuburb() {
-      // Primary IP Geolocation API
+    async function getSuburbFromCoords(lat, lon) {
       try {
-        const res1 = await fetch("https://ipapi.co");
-        if (res1.ok) {
-          const data1 = await res1.json();
-          if (data1 && data1.city) {
-            applySuburbToPage(data1.city);
-            return;
-          }
-        }
-      } catch (e) {}
-
-      // Secondary Backup IP Geolocation API
-      try {
-        const res2 = await fetch("https://ipwho.is");
-        if (res2.ok) {
-          const data2 = await res2.json();
-          if (data2 && data2.success && data2.city) {
-            applySuburbToPage(data2.city);
-            return;
-          }
-        }
-      } catch (e) {}
-
-      // Default fallback if both APIs are blocked
-      applySuburbToPage("Sydney");
+        const url = `https://bigdatacloud.net{lat}&longitude=${lon}&localityLanguage=en`;
+        const res = await fetch(url);
+        const data = await res.json();
+        return data.locality || data.city || null;
+      } catch (e) {
+        return null;
+      }
     }
 
-    function handleFormSubmit(e) {
-      e.preventDefault();
-      const name = document.getElementById("cust-name").value;
-      const suburb = document.getElementById("cust-suburb").value;
-      const status = document.getElementById("form-status");
-      status.textContent = `Thanks ${name}! Our ${suburb} technician has received your request and will call within 15 minutes.`;
-      status.style.display = "block";
-      e.target.reset();
+    async function fallbackToIP() {
+      try {
+        const res = await fetch("https://ipapi.co");
+        const data = await res.json();
+        applySuburbToPage(data.city || "Sydney");
+      } catch (e) {
+        applySuburbToPage("Sydney");
+      }
     }
 
-    detectVisitorSuburb();
-  </script>
-</body>
-</html>
+    function requestExactLocation() {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const exactSuburb = await getSuburbFromCoords(
+              position.coords.latitude,
+              position.coords.longitude
+            );
+            if (exactSuburb) {
+              applySuburbToPage(exactSuburb);
+            } else {
+              await fallbackToIP();
+            }
+          },
+          async () => {
+            // If visitor denies permission, fall back to IP / Sydney
+await fallbackToIP();
+},
+{
+enableHighAccuracy: true,
+timeout: 10000,
+maximumAge: 0
+}
+);
+} else {
+fallbackToIP();
+}
+}
+function handleFormSubmit(e) {
+e.preventDefault();
+const name = document.getElementById("cust-name").value;
+const suburb = document.getElementById("cust-suburb").value;
+const status = document.getElementById("form-status");
+status.textContent = Thanks ${name}! Our ${suburb} technician has received your request and will call within 15 minutes.;
+status.style.display = "block";
+e.target.reset();
+}
+// Prompt user for location permission immediately when the page loads
+window.addEventListener("load", requestExactLocation);

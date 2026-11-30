@@ -294,7 +294,7 @@
     <nav>
       <a href="#services">Services</a>
       <a href="#quote">Request a Quote</a>
-      <a href="tel:0449989595" class="nav-cta">Call 0449 989 595</a>
+      <a href="tel:0421336049" class="nav-cta">Call 0421 336 049</a>
     </nav>
   </header>
 
@@ -306,7 +306,7 @@
         <p>Safe, compliant overhead and underground power connections, private power poles, switchboard upgrades, and urgent electrical defect rectifications.</p>
         <div class="hero-buttons">
           <a href="#quote" class="btn">Get a Free Quote</a>
-          <a href="tel:0449989595" class="btn btn-outline">24/7 Emergency: 0449 989 595</a>
+          <a href="tel:0421336049" class="btn btn-outline">24/7 Emergency: 0421 336 049</a>
         </div>
       </div>
     </section>
@@ -394,7 +394,7 @@ Job Details
 Submit Enquiry
 
 
-Level 2 Electrical Services • Accredited Service Provider • 0449 989 595
+Level 2 Electrical Services • Accredited Service Provider • 0421 336 049
 © 2026 Level 2 Electrical. All rights reserved.
 (function () {
 const badge = document.getElementById("asp-badge");
@@ -402,41 +402,55 @@ const heroTitle = document.getElementById("hero-title");
 const suburbInput = document.getElementById("suburb");
 function applyVisitorLocation(suburb, postcode) {
 if (!suburb) return;
-document.title = "Level 2 Electrical in " + suburb + " | Accredited Service Provider (ASP)";
+const cleanSuburb = suburb.trim();
+document.title = "Level 2 Electrical in " + cleanSuburb + " | Accredited Service Provider (ASP)";
 if (heroTitle) {
-heroTitle.textContent = "Level 2 Electrical in " + suburb;
+heroTitle.textContent = "Level 2 Electrical in " + cleanSuburb;
 }
 if (badge) {
-badge.textContent = "Accredited Service Provider (ASP Level 2) in " + suburb;
+badge.textContent = "Accredited Service Provider (ASP Level 2) in " + cleanSuburb;
 }
 if (suburbInput && !suburbInput.value) {
-suburbInput.value = postcode ? suburb + " " + postcode : suburb;
+suburbInput.value = postcode ? cleanSuburb + " " + postcode : cleanSuburb;
 }
 }
-// Check if a suburb is passed in the URL (e.g. ?suburb=Parramatta) first
+// 1. Check if a suburb is passed in the URL (e.g. ?suburb=Parramatta)
 const params = new URLSearchParams(window.location.search);
-const urlSuburb = params.get("suburb") || params.get("city");
+const urlSuburb = params.get("suburb") || params.get("city") || params.get("location");
 if (urlSuburb) {
 applyVisitorLocation(urlSuburb, "");
 return;
 }
-// Otherwise automatically detect visitor location
-fetch("ipwho.is")
-.then(function (res) { return res.json(); })
-.then(function (data) {
-if (data && data.success && data.city) {
-applyVisitorLocation(data.city, data.postal);
-} else {
-return fetch("geojs.io")
-.then(function (res) { return res.json(); })
-.then(function (geo) {
-if (geo && geo.city) {
-applyVisitorLocation(geo.city, "");
+// 2. Try multiple geolocation providers in order until one succeeds
+async function detectLocation() {
+const providers = [
+async () => {
+const res = await fetch("bigdatacloud.net");
+const data = await res.json();
+return { suburb: data.locality || data.city, postcode: data.postcode };
+},
+async () => {
+const res = await fetch("ipapi.co");
+const data = await res.json();
+return { suburb: data.city, postcode: data.postal };
+},
+async () => {
+const res = await fetch("geojs.io");
+const data = await res.json();
+return { suburb: data.city, postcode: "" };
 }
-});
+];
+for (const getLoc of providers) {
+try {
+const result = await getLoc();
+if (result && result.suburb) {
+applyVisitorLocation(result.suburb, result.postcode);
+return;
 }
-})
-.catch(function () {
-// Keeps default title if blocked by VPN/adblocker
-});
+} catch (e) {
+// Try next provider
+}
+}
+}
+detectLocation();
 })();

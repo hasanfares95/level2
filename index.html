@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -28,6 +28,29 @@
       background-color: var(--bg-light);
       color: var(--text-main);
       line-height: 1.6;
+    }
+
+    /* Location Prompt Banner (shows only if browser blocks auto-prompt) */
+    .geo-banner {
+      display: none;
+      background-color: #1e293b;
+      color: #f8fafc;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .geo-banner button {
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-left: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
     }
 
     /* Top Bar */
@@ -249,6 +272,12 @@
 </head>
 <body>
 
+  <!-- Shown only if browser requires a tap to allow location -->
+  <div class="geo-banner" id="geo-banner">
+    <span>📍 Want availability for your exact suburb?</span>
+    <button type="button" onclick="requestExactLocation(true)">Allow Location</button>
+  </div>
+
   <!-- Top Header -->
   <header class="top-bar">
     <div class="top-bar-inner">
@@ -333,44 +362,63 @@
       }
     }
 
-    async function getSuburbFromCoords(lat, lon) {
+    async function getExactSuburbFromCoords(lat, lon) {
+      // 1. Primary: OpenStreetMap Nominatim (returns exact Australian address.suburb)
       try {
-        const url = `https://bigdatacloud.net{lat}&longitude=${lon}&localityLanguage=en`;
-        const res = await fetch(url);
-        const data = await res.json();
-        return data.locality || data.city || null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function fallbackToIP() {
-      try {
-        const res = await fetch("https://ipapi.co");
-        const data = await res.json();
-        applySuburbToPage(data.city || "Sydney");
-      } catch (e) {
-        applySuburbToPage("Sydney");
-      }
-    }
-
-    function requestExactLocation() {
-      if ("geolocation" in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            const exactSuburb = await getSuburbFromCoords(
-              position.coords.latitude,
-              position.coords.longitude
-            );
-            if (exactSuburb) {
-              applySuburbToPage(exactSuburb);
-            } else {
-              await fallbackToIP();
-            }
-          },
-          async () => {
-            // If visitor denies permission, fall back to IP / Sydney
-await fallbackToIP();
+        const osmUrl = `https://openstreetmap.org{lat}&lon=${lon}&zoom=16`;
+        const osmRes = await fetch(osmUrl, {
+          headers: { "Accept-Language": "en" }
+        });
+if (osmRes.ok) {
+const osmData = await osmRes.json();
+const addr = osmData.address || {};
+const exactSuburb = addr.suburb || addr.town || addr.village || addr.neighbourhood || addr.city_district;
+if (exactSuburb) return exactSuburb;
+}
+} catch (e) {}
+// 2. Backup: BigDataCloud Reverse Geocode
+try {
+const bdcUrl = https://bigdatacloud.net{lat}&longitude=${lon}&localityLanguage=en;
+const bdcRes = await fetch(bdcUrl);
+if (bdcRes.ok) {
+const bdcData = await bdcRes.json();
+if (bdcData.locality && bdcData.locality.toLowerCase() !== "sydney") {
+return bdcData.locality;
+}
+// Check deeper administrative levels for the exact suburb
+if (bdcData.localityInfo && Array.isArray(bdcData.localityInfo.administrative)) {
+const sorted = [...bdcData.localityInfo.administrative].sort((a, b) => (b.adminLevel || 0) - (a.adminLevel || 0));
+const specific = sorted.find((item) => item.name && item.name.toLowerCase() !== "sydney" && item.name.toLowerCase() !== "new south wales" && item.name.toLowerCase() !== "australia");
+if (specific) return specific.name;
+}
+return bdcData.locality || bdcData.city || null;
+}
+} catch (e) {}
+return null;
+}
+function requestExactLocation(fromUserClick = false) {
+const banner = document.getElementById("geo-banner");
+if (!("geolocation" in navigator)) {
+applySuburbToPage("Sydney");
+return;
+}
+navigator.geolocation.getCurrentPosition(
+async (position) => {
+if (banner) banner.style.display = "none";
+const exactSuburb = await getExactSuburbFromCoords(
+position.coords.latitude,
+position.coords.longitude
+);
+applySuburbToPage(exactSuburb || "Sydney");
+},
+(error) => {
+// If browser blocked the automatic request without a click, show the top banner
+if (!fromUserClick && banner && error.code === error.PERMISSION_DENIED) {
+banner.style.display = "block";
+} else if (fromUserClick && error.code === error.PERMISSION_DENIED) {
+alert("Location access is blocked in your browser settings. Please tap the lock/settings icon next to the website address and set Location to 'Allow'.");
+}
+applySuburbToPage("Sydney");
 },
 {
 enableHighAccuracy: true,
@@ -378,9 +426,6 @@ timeout: 10000,
 maximumAge: 0
 }
 );
-} else {
-fallbackToIP();
-}
 }
 function handleFormSubmit(e) {
 e.preventDefault();
@@ -391,5 +436,5 @@ status.textContent = Thanks ${name}! Our ${suburb} technician has received your 
 status.style.display = "block";
 e.target.reset();
 }
-// Prompt user for location permission immediately when the page loads
-window.addEventListener("load", requestExactLocation);
+window.addEventListener("load", () => requestExactLocation(false));
+

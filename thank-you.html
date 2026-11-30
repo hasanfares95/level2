@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thank You | Apex Level 2 Electrical</title>
-    <script src="https://tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-900 text-white min-h-screen flex items-center justify-center px-6">
     <div class="max-w-md bg-slate-800 p-8 rounded-2xl shadow-xl text-center border border-slate-700">
         <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-bold">
-            &#10003;
+            ✓
         </div>
-        <h1 class="text-2xl font-extrabold mb-2">Quote Request Received!</h1>
-        <p class="text-slate-300 text-sm mb-6">
+        <h1 id="status-headline" class="text-2xl font-extrabold mb-2">Quote Request Received!</h1>
+        <p id="status-message" class="text-slate-300 text-sm mb-6">
             Thanks for contacting Apex Level 2 Electrical. Our licensed ASP Level 2 electrician will call you within 15 minutes.
         </p>
         <p class="text-xs text-slate-400 mb-3">Need urgent emergency power restoration?</p>
@@ -23,5 +23,27 @@
             &larr; Return to Home Page
         </a>
     </div>
+
+    <!-- AUTOMATIC LOCATION DETECTION SCRIPT -->
+    <script>
+        async function autoDetectLocation() {
+            try {
+                const response = await fetch('https://ipapi.co');
+                if (!response.ok) throw new Error('Location service unavailable');
+
+                const data = await response.json();
+                const userLocation = data.city;
+
+                if (userLocation && data.country_code === 'AU') {
+                    document.getElementById('status-message').textContent =
+                        `Thanks for contacting Apex Level 2 Electrical. Our licensed ASP Level 2 electrician in ${userLocation} will call you within 15 minutes.`;
+                }
+            } catch (error) {
+                console.log('Using default location message.');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', autoDetectLocation);
+    </script>
 </body>
 </html>

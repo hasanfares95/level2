@@ -16,6 +16,8 @@
     .hero h1 span { color: #f59e0b; }
     .hero p { max-width: 650px; margin: 0 auto 1.5rem; color: #cbd5e1; }
     .btn { display: inline-block; background: #f59e0b; color: #0f172a; padding: 0.8rem 1.6rem; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 1.05rem; }
+    .loc-bar { margin-top: 1rem; font-size: 0.9rem; color: #94a3b8; }
+    .loc-bar button { background: none; border: none; color: #f59e0b; text-decoration: underline; cursor: pointer; font-size: 0.9rem; }
     .container { max-width: 1000px; margin: 3rem auto; padding: 0 5%; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
     .card { background: #fff; padding: 1.5rem; border-radius: 8px; border-top: 4px solid #f59e0b; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -39,6 +41,10 @@
     <h1>Level 2 Electrical<span id="main-loc"></span></h1>
     <p>Accredited Service Provider (ASP Level 2) for private poles, defect notices, switchboard upgrades, and overhead or underground mains.</p>
     <a href="tel:0421336049" class="btn">Call 0421 336 049</a>
+    <div class="loc-bar">
+      <span id="loc-status">Servicing Greater Sydney</span> &bull;
+      <button type="button" id="change-suburb">Change suburb</button>
+    </div>
   </section>
 
   <div class="container">
@@ -65,52 +71,69 @@
 
   <script>
     (function () {
+      var statusEl = document.getElementById("loc-status");
+
       function setSuburb(suburb) {
         if (!suburb) return;
         document.title = "Level 2 Electrical in " + suburb;
         document.getElementById("top-loc").textContent = " in " + suburb;
         document.getElementById("main-loc").textContent = " in " + suburb;
+        statusEl.textContent = "Servicing " + suburb;
       }
 
-      function ipFallback() {
-        fetch("https://ipwho.is")
+      function photonFallback(lat, lon) {
+        fetch("https://komoot.io" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon))
           .then(function (r) { return r.json(); })
-          .then(function (d) { if (d && d.success && d.city) setSuburb(d.city); })
-          .catch(function () {});
+          .then(function (d) {
+            var p = d && d.features && d.features[0] && d.features[0].properties;
+            var place = p && (p.suburb || p.district || p.locality || p.city);
+            if (place) setSuburb(place);
+            else statusEl.textContent = "Servicing Greater Sydney";
+          })
+          .catch(function () {
+            statusEl.textContent = "Servicing Greater Sydney";
+          });
       }
 
       function coordsToSuburb(lat, lon) {
-        var url = "https://openstreetmap.org" +
-          encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
-        fetch(url, { headers: { "Accept-Language": "en-AU,en" } })
+        var url = "https://bigdatacloud.net" +
+          encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&localityLanguage=en";
+        fetch(url)
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            var a = (d && d.address) || {};
-            var place = a.suburb || a.town || a.village || a.city_district || a.municipality || a.city;
+            var place = d && (d.locality || d.city);
             if (place) setSuburb(place);
-            else ipFallback();
+            else photonFallback(lat, lon);
           })
-          .catch(ipFallback);
+          .catch(function () {
+            photonFallback(lat, lon);
+          });
       }
 
-      var q = new URLSearchParams(window.location.search).get("suburb");
-      if (q) {
-        setSuburb(q);
-        return;
-      }
-
-      if ("geolocation" in navigator) {
+      function detectGPS() {
+        if (!("geolocation" in navigator)) return;
+        statusEl.textContent = "Detecting your suburb...";
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             coordsToSuburb(pos.coords.latitude, pos.coords.longitude);
           },
           function () {
-            ipFallback();
+            statusEl.textContent = "Servicing Greater Sydney";
           },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
         );
+      }
+
+      document.getElementById("change-suburb").addEventListener("click", function () {
+        var manual = prompt("Enter your suburb (e.g. Parramatta, Bondi, Chatswood):");
+        if (manual && manual.trim()) setSuburb(manual.trim());
+      });
+
+      var q = new URLSearchParams(window.location.search).get("suburb");
+      if (q) {
+        setSuburb(q);
       } else {
-        ipFallback();
+        detectGPS();
       }
     })();
   </script>

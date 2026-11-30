@@ -17,7 +17,7 @@
     .hero p { max-width: 650px; margin: 0 auto 1.5rem; color: #cbd5e1; }
     .btn { display: inline-block; background: #f59e0b; color: #0f172a; padding: 0.8rem 1.6rem; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 1.05rem; }
     .loc-bar { margin-top: 1rem; font-size: 0.9rem; color: #94a3b8; }
-    .loc-bar button { background: none; border: none; color: #f59e0b; text-decoration: underline; cursor: pointer; font-size: 0.9rem; }
+    .loc-bar button { background: none; border: none; color: #f59e0b; text-decoration: underline; cursor: pointer; font-size: 0.9rem; margin: 0 4px; }
     .container { max-width: 1000px; margin: 3rem auto; padding: 0 5%; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
     .card { background: #fff; padding: 1.5rem; border-radius: 8px; border-top: 4px solid #f59e0b; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -43,7 +43,8 @@
     <a href="tel:0421336049" class="btn">Call 0421 336 049</a>
     <div class="loc-bar">
       <span id="loc-status">Servicing Greater Sydney</span> &bull;
-      <button type="button" id="change-suburb">Change suburb</button>
+      <button type="button" id="detect-btn">Use my location</button> &bull;
+      <button type="button" id="change-suburb">Enter suburb</button>
     </div>
   </section>
 
@@ -81,7 +82,7 @@
         statusEl.textContent = "Servicing " + suburb;
       }
 
-      function photonFallback(lat, lon) {
+      function photonLookup(lat, lon) {
         fetch("https://komoot.io" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon))
           .then(function (r) { return r.json(); })
           .then(function (d) {
@@ -103,26 +104,37 @@
           .then(function (d) {
             var place = d && (d.locality || d.city);
             if (place) setSuburb(place);
-            else photonFallback(lat, lon);
+            else photonLookup(lat, lon);
           })
           .catch(function () {
-            photonFallback(lat, lon);
+            photonLookup(lat, lon);
           });
       }
 
-      function detectGPS() {
-        if (!("geolocation" in navigator)) return;
-        statusEl.textContent = "Detecting your suburb...";
+      function detectGPS(fromClick) {
+        if (!("geolocation" in navigator)) {
+          if (fromClick) statusEl.textContent = "Location not supported on this browser";
+          return;
+        }
+        statusEl.textContent = "Checking your location...";
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             coordsToSuburb(pos.coords.latitude, pos.coords.longitude);
           },
-          function () {
-            statusEl.textContent = "Servicing Greater Sydney";
+          function (err) {
+            if (fromClick && err.code === 1) {
+              statusEl.textContent = "Location blocked in browser settings";
+            } else {
+              statusEl.textContent = "Servicing Greater Sydney";
+            }
           },
-          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
         );
       }
+
+      document.getElementById("detect-btn").addEventListener("click", function () {
+        detectGPS(true);
+      });
 
       document.getElementById("change-suburb").addEventListener("click", function () {
         var manual = prompt("Enter your suburb (e.g. Parramatta, Bondi, Chatswood):");
@@ -133,7 +145,7 @@
       if (q) {
         setSuburb(q);
       } else {
-        detectGPS();
+        detectGPS(false);
       }
     })();
   </script>

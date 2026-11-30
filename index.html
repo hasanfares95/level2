@@ -41,10 +41,11 @@
       top: 0;
       z-index: 100;
       border-bottom: 3px solid var(--accent);
+      gap: 1rem;
     }
 
     .logo {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: #ffffff;
       text-decoration: none;
@@ -53,6 +54,12 @@
 
     .logo span {
       color: var(--accent);
+    }
+
+    .logo-location {
+      color: #e2e8f0;
+      font-weight: 600;
+      font-size: 1rem;
     }
 
     nav {
@@ -79,6 +86,7 @@
       padding: 0.5rem 1rem;
       border-radius: 0.375rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .nav-cta:hover {
@@ -114,6 +122,10 @@
       line-height: 1.15;
       margin-bottom: 1.25rem;
       letter-spacing: -0.02em;
+    }
+
+    .hero h1 .highlight-suburb {
+      color: var(--accent);
     }
 
     .hero p {
@@ -290,7 +302,7 @@
 <body>
 
   <header>
-    <a href="index.html" class="logo">LEVEL <span>2</span> ELECTRICAL</a>
+    <a href="index.html" class="logo">LEVEL <span>2</span> ELECTRICAL<span class="logo-location" id="header-location"></span></a>
     <nav>
       <a href="#services">Services</a>
       <a href="#quote">Request a Quote</a>
@@ -302,7 +314,7 @@
     <section class="hero">
       <div class="hero-inner">
         <span class="badge" id="asp-badge">Accredited Service Provider (ASP Level 2)</span>
-        <h1 id="hero-title">Level 2 Electrical &amp; Accredited Power Services</h1>
+        <h1 id="hero-title">Level 2 Electrical<span class="highlight-suburb" id="hero-location"></span></h1>
         <p>Safe, compliant overhead and underground power connections, private power poles, switchboard upgrades, and urgent electrical defect rectifications.</p>
         <div class="hero-buttons">
           <a href="#quote" class="btn">Get a Free Quote</a>
@@ -382,9 +394,9 @@
           <div class="form-group">
             <label for="service">Service Required</label>
             <select id="service" name="service" required>
-              <option value="" disabled selected>Select a Level 2 service...</option>
-              <option value="Defect Notice">Electrical Defect Notice</option>
-              <option value="Private Power Pole">Private Power Pole</option>
+Select a Level 2 service...
+Electrical Defect Notice
+Private Power Pole
 Overhead / Underground Mains
 Switchboard / 3-Phase Upgrade
 Smart Metering / Solar Metering
@@ -397,15 +409,22 @@ Submit Enquiry
 Level 2 Electrical Services • Accredited Service Provider • 0421 336 049
 © 2026 Level 2 Electrical. All rights reserved.
 (function () {
+const headerLocation = document.getElementById("header-location");
+const heroLocation = document.getElementById("hero-location");
 const badge = document.getElementById("asp-badge");
-const heroTitle = document.getElementById("hero-title");
 const suburbInput = document.getElementById("suburb");
+let applied = false;
 function applyVisitorLocation(suburb, postcode) {
-if (!suburb) return;
-const cleanSuburb = suburb.trim();
+if (applied || !suburb) return;
+const cleanSuburb = String(suburb).trim();
+if (!cleanSuburb) return;
+applied = true;
 document.title = "Level 2 Electrical in " + cleanSuburb + " | Accredited Service Provider (ASP)";
-if (heroTitle) {
-heroTitle.textContent = "Level 2 Electrical in " + cleanSuburb;
+if (headerLocation) {
+headerLocation.textContent = " in " + cleanSuburb;
+}
+if (heroLocation) {
+heroLocation.textContent = " in " + cleanSuburb;
 }
 if (badge) {
 badge.textContent = "Accredited Service Provider (ASP Level 2) in " + cleanSuburb;
@@ -414,43 +433,52 @@ if (suburbInput && !suburbInput.value) {
 suburbInput.value = postcode ? cleanSuburb + " " + postcode : cleanSuburb;
 }
 }
-// 1. Check if a suburb is passed in the URL (e.g. ?suburb=Parramatta)
+// 1. Check URL parameter first (e.g. ?suburb=Parramatta)
 const params = new URLSearchParams(window.location.search);
 const urlSuburb = params.get("suburb") || params.get("city") || params.get("location");
 if (urlSuburb) {
 applyVisitorLocation(urlSuburb, "");
 return;
 }
-// 2. Try multiple geolocation providers in order until one succeeds
-async function detectLocation() {
-const providers = [
-async () => {
-const res = await fetch("bigdatacloud.net");
-const data = await res.json();
-return { suburb: data.locality || data.city, postcode: data.postcode };
-},
-async () => {
-const res = await fetch("ipapi.co");
-const data = await res.json();
-return { suburb: data.city, postcode: data.postal };
-},
-async () => {
-const res = await fetch("geojs.io");
-const data = await res.json();
-return { suburb: data.city, postcode: "" };
+// 2. Query multiple geolocation APIs in parallel and apply the fastest valid response
+function fetchBigDataCloud() {
+return fetch("bigdatacloud.net")
+.then(function (r) { return r.json(); })
+.then(function (d) {
+const loc = d.locality || d.city;
+if (!loc) throw new Error("No city");
+return { suburb: loc, postcode: d.postcode || "" };
+});
 }
-];
-for (const getLoc of providers) {
-try {
-const result = await getLoc();
-if (result && result.suburb) {
-applyVisitorLocation(result.suburb, result.postcode);
-return;
+function fetchIpWhoIs() {
+return fetch("ipwho.is")
+.then(function (r) { return r.json(); })
+.then(function (d) {
+if (!d.success || !d.city) throw new Error("No city");
+return { suburb: d.city, postcode: d.postal || "" };
+});
 }
-} catch (e) {
-// Try next provider
+function fetchGeoJs() {
+return fetch("geojs.io")
+.then(function (r) { return r.json(); })
+.then(function (d) {
+if (!d.city) throw new Error("No city");
+return { suburb: d.city, postcode: "" };
+});
 }
+function fetchFreeIpApi() {
+return fetch("freeipapi.com")
+.then(function (r) { return r.json(); })
+.then(function (d) {
+if (!d.cityName) throw new Error("No city");
+return { suburb: d.cityName, postcode: d.zipCode || "" };
+});
 }
-}
-detectLocation();
+[fetchBigDataCloud(), fetchIpWhoIs(), fetchGeoJs(), fetchFreeIpApi()].forEach(function (promise) {
+promise
+.then(function (res) {
+applyVisitorLocation(res.suburb, res.postcode);
+})
+.catch(function () {});
+});
 })();

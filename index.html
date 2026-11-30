@@ -4,142 +4,447 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>24/7 Level 2 Electrician Sydney | Accredited ASP Services</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-800 pb-20 md:pb-0 antialiased selection:bg-amber-400 selection:text-slate-950">
+    <style>
+        :root {
+            --navy-950: #070b14;
+            --navy-900: #0f172a;
+            --navy-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-400: #94a3b8;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --amber-400: #fbbf24;
+            --amber-300: #fcd34d;
+            --amber-500: #f59e0b;
+            --emerald-400: #34d399;
+            --white: #ffffff;
+        }
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-slate-950/95 backdrop-blur-md text-white py-4 px-6 border-b border-slate-800/80 sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                </div>
-                <div>
-                    <span class="font-extrabold text-lg md:text-xl tracking-tight text-white block leading-none">
-                        LEVEL 2 <span class="text-amber-400">ELECTRICAL</span>
-                    </span>
-                    <span class="text-xs font-medium text-slate-400 tracking-wide">
-                        NSW ASP Accredited #9876
-                    </span>
-                </div>
-            </div>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-            <a href="tel:0449989595" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm md:text-base py-2.5 px-5 rounded-xl shadow-md shadow-amber-500/15 transition">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                </svg>
-                <span>0449 989 595</span>
-            </a>
-        </div>
-    </header>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--slate-50);
+            color: var(--navy-900);
+            line-height: 1.6;
+            padding-bottom: 72px;
+        }
 
-    <!-- Hero Section -->
-    <section class="bg-gradient-to-b from-slate-950 via-slate-900 to-slate-900 text-white py-14 md:py-20 px-6 border-b border-slate-800">
-        <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+        }
 
-            <!-- Left Value Proposition (7 cols) -->
-            <div class="lg:col-span-7">
-                <div class="inline-flex items-center gap-2 bg-slate-800/90 border border-slate-700 text-amber-400 text-xs font-bold uppercase tracking-wider px-4 py-1.5 rounded-full mb-6">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    Ausgrid &amp; Endeavour Energy Authorised
-                </div>
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
 
-                <h1 class="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] mb-6">
-                    24/7 Level 2 Electrician <span class="text-amber-400">Sydney</span>
-                </h1>
+        /* Top Header */
+        .site-header {
+            background-color: var(--navy-950);
+            color: var(--white);
+            padding: 16px 0;
+            border-bottom: 1px solid var(--navy-800);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
 
-                <p class="text-slate-300 text-lg md:text-xl leading-relaxed mb-8 max-w-2xl">
-                    Rapid-response accredited Level 2 electrical services across Greater Sydney. Specialising in urgent defect notice repairs, private power poles, and switchboard upgrades.
-                </p>
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
 
-                <div class="grid sm:grid-cols-2 gap-4 text-sm text-slate-200">
-                    <div class="flex items-center gap-3 bg-slate-800/50 border border-slate-800 rounded-xl p-3.5">
-                        <span class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center font-bold shrink-0">✓</span>
-                        <span>Same-Day Defect Rectification</span>
-                    </div>
-                    <div class="flex items-center gap-3 bg-slate-800/50 border border-slate-800 rounded-xl p-3.5">
-                        <span class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center font-bold shrink-0">✓</span>
-                        <span>NSW Fair Trading Lic #123456C</span>
-                    </div>
-                    <div class="flex items-center gap-3 bg-slate-800/50 border border-slate-800 rounded-xl p-3.5">
-                        <span class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center font-bold shrink-0">✓</span>
-                        <span>$20M Public Liability Insured</span>
-                    </div>
-                    <div class="flex items-center gap-3 bg-slate-800/50 border border-slate-800 rounded-xl p-3.5">
-                        <span class="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center font-bold shrink-0">✓</span>
-                        <span>Upfront Fixed-Rate Pricing</span>
-                    </div>
-                </div>
-            </div>
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
 
-            <!-- Right Quote Form Card (5 cols) -->
-            <div class="lg:col-span-5">
-                <div class="bg-white text-slate-900 p-7 md:p-8 rounded-2xl shadow-2xl shadow-black/40 border border-slate-200">
-                    <div class="border-b border-slate-100 pb-4 mb-5">
-                        <h2 class="text-xl font-extrabold text-slate-950">Get a Fast Callback &amp; Quote</h2>
-                        <p class="text-sm text-slate-500 mt-1">Speak directly with an accredited Level 2 technician within 15 minutes.</p>
-                    </div>
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+            color: var(--navy-950);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.25);
+        }
 
-                    <form action="thank-you.html" method="GET" class="space-y-4">
-                        <div>
-                            <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
-                            <input id="name" type="text" name="name" placeholder="e.g. John Smith" required
-                                class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-amber-400/50 outline-none rounded-xl px-4 py-2.5 text-sm transition">
-                        </div>
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            display: block;
+        }
 
-                        <div>
-                            <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Phone Number</label>
-                            <input id="phone" type="tel" name="phone" placeholder="e.g. 0400 123 456" required
-                                class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-amber-400/50 outline-none rounded-xl px-4 py-2.5 text-sm transition">
-                        </div>
+        .brand-title span {
+            color: var(--amber-400);
+        }
 
-                        <div>
-                            <label for="suburb" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Suburb</label>
-                            <input id="suburb" type="text" name="suburb" placeholder="e.g. Parramatta" required
-                                class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-amber-400/50 outline-none rounded-xl px-4 py-2.5 text-sm transition">
-                        </div>
+        .brand-sub {
+            font-size: 0.75rem;
+            color: var(--slate-400);
+            display: block;
+            margin-top: 2px;
+        }
 
-                        <div>
-                            <label for="service" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Service Required</label>
-                            <select id="service" name="service"
-                                class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-amber-400/50 outline-none rounded-xl px-4 py-2.5 text-sm transition">
-                                <option value="Defect Notice">Ausgrid / Endeavour Defect Notice</option>
-                                <option value="Private Pole">Private Power Pole Installation / Repair</option>
-                                <option value="Switchboard">Switchboard / 3-Phase Upgrade</option>
-                                <option value="Emergency">24/7 Emergency Loss of Power</option>
-                            </select>
-                        </div>
+        .header-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--amber-400);
+            color: var(--navy-950);
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 10px 18px;
+            border-radius: 10px;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
 
-                        <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-3.5 rounded-xl text-base shadow-lg shadow-amber-500/20 transition mt-2">
-                            Request Fast Quote &rarr;
-                        </button>
-                    </form>
-                </div>
-            </div>
+        .header-cta:hover {
+            background-color: var(--amber-300);
+            transform: translateY(-1px);
+        }
 
-        </div>
-    </section>
+        /* Hero Section */
+        .hero {
+            background: radial-gradient(circle at top right, #172554 0%, var(--navy-900) 45%, var(--navy-950) 100%);
+            color: var(--white);
+            padding: 56px 0 68px;
+            border-bottom: 1px solid var(--navy-800);
+        }
 
-    <!-- Core Services Section -->
-    <section class="py-16 px-6 max-w-6xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-            <span class="text-xs font-bold uppercase tracking-widest text-amber-600">What We Do</span>
-            <h2 class="text-2xl md:text-3xl font-black text-slate-950 mt-1">
-                Authorised Level 2 Electrical Services
-            </h2>
-            <p class="text-slate-600 text-sm md:text-base mt-2">
-                Licensed to work directly on the live electrical supply network across residential, commercial, and strata properties.
-            </p>
-        </div>
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: center;
+        }
 
-        <div class="grid md:grid-cols-3 gap-6">
-            <!-- Card 1 -->
-            <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-200/80 hover:border-amber-400/80 hover:shadow-md transition">
-                <div class="w-11 h-11 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center mb-5">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                </div>
+        @media (min-width: 960px) {
+            .hero-grid {
+                grid-template-columns: 1.25fr 0.95fr;
+                gap: 48px;
+            }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: var(--amber-400);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 20px;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--emerald-400);
+        }
+
+        .hero h1 {
+            font-size: 2.35rem;
+            font-weight: 900;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            margin-bottom: 18px;
+        }
+
+        @media (min-width: 768px) {
+            .hero h1 {
+                font-size: 3.35rem;
+            }
+        }
+
+        .hero h1 span {
+            color: var(--amber-400);
+        }
+
+        .hero-lead {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            margin-bottom: 28px;
+            max-width: 560px;
+        }
+
+        .trust-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .trust-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--slate-100);
+        }
+
+        .trust-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: rgba(251, 191, 36, 0.18);
+            color: var(--amber-400);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Quote Form Card */
+        .form-card {
+            background-color: var(--white);
+            color: var(--navy-900);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+            border-top: 5px solid var(--amber-400);
+        }
+
+        .form-header {
+            border-bottom: 1px solid var(--slate-100);
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+        }
+
+        .form-header h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--navy-950);
+        }
+
+        .form-header p {
+            font-size: 0.88rem;
+            color: var(--slate-600);
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--slate-600);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--navy-900);
+            background-color: var(--slate-50);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            background-color: var(--white);
+            border-color: var(--navy-900);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(180deg, var(--amber-400), var(--amber-500));
+            color: var(--navy-950);
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 800;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .submit-btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        /* Services Section */
+        .services-section {
+            padding: 64px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 42px;
+        }
+
+        .section-tag {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #d97706;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .section-heading h2 {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: var(--navy-950);
+            letter-spacing: -0.02em;
+        }
+
+        .section-heading p {
+            color: var(--slate-600);
+            font-size: 0.98rem;
+            margin-top: 8px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .services-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .service-card {
+            background-color: var(--white);
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .service-card:hover {
+transform: translateY(-3px);
+border-color: var(--amber-400);
+box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+.service-icon {
+width: 46px;
+height: 46px;
+border-radius: 12px;
+background-color: var(--navy-950);
+color: var(--amber-400);
+display: flex;
+align-items: center;
+justify-content: center;
+margin-bottom: 18px;
+}
+.service-card h3 {
+font-size: 1.15rem;
+font-weight: 800;
+color: var(--navy-950);
+margin-bottom: 8px;
+}
+.service-card p {
+font-size: 0.92rem;
+color: var(--slate-600);
+line-height: 1.55;
+}
+/* Footer */
+.site-footer {
+background-color: var(--navy-950);
+color: var(--slate-400);
+padding: 28px 0;
+border-top: 1px solid var(--navy-800);
+font-size: 0.82rem;
+}
+.footer-inner {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+text-align: center;
+}
+@media (min-width: 640px) {
+.footer-inner {
+flex-direction: row;
+text-align: left;
+}
+}
+.footer-strong {
+color: var(--slate-200);
+font-weight: 600;
+}
+/* Mobile Sticky Call Bar */
+.mobile-bar {
+position: fixed;
+bottom: 0;
+left: 0;
+right: 0;
+background-color: var(--amber-400);
+border-top: 2px solid var(--amber-500);
+padding: 14px;
+z-index: 50;
+box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+}
+@media (min-width: 768px) {
+.mobile-bar {
+display: none;
+}
+}
+.mobile-bar a {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+color: var(--navy-950);
+text-decoration: none;
+font-weight: 900;
+font-size: 1.05rem;
+}

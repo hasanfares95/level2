@@ -3,483 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Level 2 Electrical | Accredited Service Provider (ASP)</title>
+  <title>Level 2 Electrical</title>
   <style>
-    :root {
-      --bg-dark: #0f172a;
-      --bg-light: #f8fafc;
-      --surface: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --primary: #1e293b;
-      --border: #e2e8f0;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-light);
-      color: var(--text-main);
-      line-height: 1.6;
-    }
-
-    header {
-      background-color: var(--bg-dark);
-      color: #ffffff;
-      padding: 1rem 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 3px solid var(--accent);
-      gap: 1rem;
-    }
-
-    .logo {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #ffffff;
-      text-decoration: none;
-      letter-spacing: -0.01em;
-    }
-
-    .logo span {
-      color: var(--accent);
-    }
-
-    .logo-location {
-      color: #f59e0b;
-      font-weight: 700;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-    }
-
-    nav a {
-      color: #cbd5e1;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.95rem;
-      transition: color 0.2s;
-    }
-
-    nav a:hover {
-      color: var(--accent);
-    }
-
-    .nav-cta {
-      background-color: var(--accent);
-      color: var(--bg-dark) !important;
-      padding: 0.5rem 1rem;
-      border-radius: 0.375rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .nav-cta:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .hero {
-      background-color: var(--bg-dark);
-      color: #ffffff;
-      padding: 4.5rem 5% 5rem;
-      text-align: center;
-    }
-
-    .hero-inner {
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    .badge {
-      display: inline-block;
-      background-color: rgba(245, 158, 11, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 0.35rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 1.25rem;
-    }
-
-    .hero h1 {
-      font-size: 2.75rem;
-      line-height: 1.15;
-      margin-bottom: 1.25rem;
-      letter-spacing: -0.02em;
-    }
-
-    .hero h1 .highlight-suburb {
-      color: var(--accent);
-    }
-
-    .hero p {
-      font-size: 1.125rem;
-      color: #cbd5e1;
-      margin-bottom: 2rem;
-    }
-
-    .hero-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-block;
-      background-color: var(--accent);
-      color: var(--bg-dark);
-      padding: 0.85rem 1.75rem;
-      border-radius: 0.5rem;
-      text-decoration: none;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      font-size: 1rem;
-      transition: background-color 0.2s;
-    }
-
-    .btn:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-outline {
-      background-color: transparent;
-      color: #ffffff;
-      border: 1px solid #475569;
-    }
-
-    .btn-outline:hover {
-      background-color: rgba(255, 255, 255, 0.08);
-    }
-
-    .trust-bar {
-      background-color: var(--primary);
-      color: #e2e8f0;
-      padding: 1rem 5%;
-      display: flex;
-      justify-content: center;
-      gap: 2.5rem;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .section {
-      padding: 4.5rem 5%;
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    .section-header {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 3rem;
-    }
-
-    .section-header h2 {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .section-header p {
-      color: var(--text-muted);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.75rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-      border-top: 4px solid var(--accent);
-    }
-
-    .card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
-      color: var(--bg-dark);
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .quote-wrapper {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 2.5rem;
-      max-width: 650px;
-      margin: 0 auto;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    .form-group {
-      margin-bottom: 1.15rem;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      font-family: inherit;
-      font-size: 1rem;
-      background-color: #ffffff;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .quote-wrapper .btn {
-      width: 100%;
-      margin-top: 0.5rem;
-    }
-
-    footer {
-      background-color: var(--bg-dark);
-      color: #94a3b8;
-      text-align: center;
-      padding: 2.5rem 5%;
-      font-size: 0.9rem;
-      margin-top: 3rem;
-    }
-
-    footer p {
-      margin-bottom: 0.35rem;
-    }
-
-    @media (max-width: 640px) {
-      .hero h1 {
-        font-size: 2.05rem;
-      }
-      nav a:not(.nav-cta) {
-        display: none;
-      }
-      .quote-wrapper {
-        padding: 1.5rem;
-      }
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; }
+    header { background: #0f172a; color: #fff; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #f59e0b; }
+    .brand { font-size: 1.2rem; font-weight: bold; color: #fff; text-decoration: none; }
+    .brand span { color: #f59e0b; }
+    .call-btn { background: #f59e0b; color: #0f172a; padding: 0.5rem 1rem; border-radius: 5px; text-decoration: none; font-weight: bold; }
+    .hero { background: #0f172a; color: #fff; text-align: center; padding: 4rem 5%; }
+    .hero h1 { font-size: 2.4rem; margin-bottom: 1rem; }
+    .hero h1 span { color: #f59e0b; }
+    .hero p { max-width: 650px; margin: 0 auto 1.5rem; color: #cbd5e1; }
+    .btn { display: inline-block; background: #f59e0b; color: #0f172a; padding: 0.8rem 1.6rem; border-radius: 5px; text-decoration: none; font-weight: bold; border: none; cursor: pointer; font-size: 1rem; }
+    .container { max-width: 1000px; margin: 3rem auto; padding: 0 5%; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+    .card { background: #fff; padding: 1.5rem; border-radius: 8px; border-top: 4px solid #f59e0b; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .form-box { background: #fff; padding: 2rem; border-radius: 8px; max-width: 550px; margin: 3rem auto; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .form-box input, .form-box select, .form-box textarea { width: 100%; padding: 0.7rem; margin: 0.4rem 0 1rem; border: 1px solid #cbd5e1; border-radius: 5px; }
+    footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 2rem 5%; margin-top: 3rem; }
   </style>
 </head>
 <body>
 
   <header>
-    <a href="index.html" class="logo">LEVEL <span>2</span> ELECTRICAL<span class="logo-location" id="header-location"></span></a>
-    <nav>
-      <a href="#services">Services</a>
-      <a href="#quote">Request a Quote</a>
-      <a href="tel:0421336049" class="nav-cta">Call 0421 336 049</a>
-    </nav>
+    <a href="#" class="brand">Level 2 Electrical<span id="top-loc"></span></a>
+    <a href="tel:0421336049" class="call-btn">Call 0421 336 049</a>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-inner">
-        <span class="badge" id="asp-badge">Accredited Service Provider (ASP Level 2)</span>
-        <h1 id="hero-title">Level 2 Electrical<span class="highlight-suburb" id="hero-location"></span></h1>
-        <p>Safe, compliant overhead and underground power connections, private power poles, switchboard upgrades, and urgent electrical defect rectifications.</p>
-        <div class="hero-buttons">
-          <a href="#quote" class="btn">Get a Free Quote</a>
-          <a href="tel:0421336049" class="btn btn-outline">24/7 Emergency: 0421 336 049</a>
-        </div>
-      </div>
-    </section>
+  <section class="hero">
+    <h1>Level 2 Electrical<span id="main-loc"></span></h1>
+    <p>Accredited Service Provider (ASP Level 2) for private poles, defect notices, switchboard upgrades, and overhead or underground mains.</p>
+    <a href="#quote" class="btn">Get a Free Quote</a>
+  </section>
 
-    <div class="trust-bar">
-      <span>&#10003; Fully Licensed &amp; Insured</span>
-      <span>&#10003; Ausgrid &amp; Endeavour Energy Accredited</span>
-      <span>&#10003; Same-Day Defect Rectification</span>
+  <div class="container">
+    <h2>Level 2 Electrical Services</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Defect Rectifications</h3>
+        <p>Fast repairs for Ausgrid and Endeavour Energy electrical defect notices.</p>
+      </div>
+      <div class="card">
+        <h3>Private Power Poles</h3>
+        <p>Supply and installation of steel and timber private poles and cross-arms.</p>
+      </div>
+      <div class="card">
+        <h3>Consumer Mains &amp; Metering</h3>
+        <p>Overhead and underground power connections, 3-phase upgrades, and smart meters.</p>
+      </div>
     </div>
 
-    <section id="services" class="section">
-      <div class="section-header">
-        <h2>Our Level 2 Electrical Services</h2>
-        <p>Authorised to work directly on the electricity supply network from the street to your property.</p>
-      </div>
+    <div class="form-box" id="quote">
+      <h2>Request a Quote</h2>
+      <form>
+        <label>Name</label>
+        <input type="text" placeholder="Your name" required />
+        <label>Phone</label>
+        <input type="tel" placeholder="Your phone number" required />
+        <label>Suburb</label>
+        <input type="text" id="suburb-field" placeholder="Your suburb" required />
+        <label>Job Details</label>
+        <textarea rows="3" placeholder="How can we help?"></textarea>
+        <button type="submit" class="btn" style="width:100%;">Send Enquiry</button>
+      </form>
+    </div>
+  </div>
 
-      <div class="grid">
-        <div class="card">
-          <h3>Overhead &amp; Underground Mains</h3>
-          <p>New consumer mains installations, point of attachment repairs, and overhead-to-underground power conversions.</p>
-        </div>
+  <footer>
+    <p>Level 2 Electrical &bull; Call 0421 336 049</p>
+  </footer>
 
-        <div class="card">
-          <h3>Electrical Defect Notices</h3>
-          <p>Fast, compliant rectification of Ausgrid and Endeavour Energy defect notices so your power stays connected.</p>
-        </div>
+  <script>
+    (function () {
+      function setCity(city) {
+        if (!city) return;
+        document.title = "Level 2 Electrical in " + city;
+        document.getElementById("top-loc").textContent = " in " + city;
+        document.getElementById("main-loc").textContent = " in " + city;
+        var field = document.getElementById("suburb-field");
+        if (field && !field.value) field.value = city;
+      }
 
-        <div class="card">
-          <h3>Private Power Poles</h3>
-          <p>Supply, installation, and replacement of galvanised steel and timber private poles and cross-arms.</p>
-        </div>
+      var q = new URLSearchParams(window.location.search).get("suburb");
+      if (q) { setCity(q); return; }
 
-        <div class="card">
-          <h3>Switchboard &amp; 3-Phase Upgrades</h3>
-          <p>Modern switchboard replacements with RCBO safety switches and 3-phase power upgrades for heavy loads.</p>
-        </div>
+      try {
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz.indexOf("/") > -1) setCity(tz.split("/").pop().replace(/_/g, " "));
+      } catch (e) {}
 
-        <div class="card">
-          <h3>Smart Metering &amp; Solar</h3>
-          <p>New meter installations, off-peak hot water metering, granny flat sub-meters, and solar export metering.</p>
-        </div>
+      fetch("https://bigdatacloud.net")
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d.locality || d.city) setCity(d.locality || d.city); })
+        .catch(function () {});
+    })();
+  </script>
 
-        <div class="card">
-          <h3>Disconnections &amp; Reconnections</h3>
-          <p>Safe temporary or permanent power disconnections for demolitions, renovations, and building works.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="quote" class="section">
-      <div class="section-header">
-        <h2>Request a Fast Quote</h2>
-        <p>Fill out your details below and a licensed Level 2 electrician will call you back shortly.</p>
-      </div>
-
-      <div class="quote-wrapper">
-        <form action="thank-you.html" method="GET">
-          <div class="form-group">
-            <label for="name">Full Name</label>
-            <input type="text" id="name" name="name" placeholder="e.g. John Smith" required />
-          </div>
-
-          <div class="form-group">
-            <label for="phone">Phone Number</label>
-            <input type="tel" id="phone" name="phone" placeholder="e.g. 0412 345 678" required />
-          </div>
-
-          <div class="form-group">
-            <label for="suburb">Suburb / Postcode</label>
-            <input type="text" id="suburb" name="suburb" placeholder="e.g. Parramatta 2150" required />
-          </div>
-
-          <div class="form-group">
-            <label for="service">Service Required</label>
-            <select id="service" name="service" required>
-Select a Level 2 service...
-Electrical Defect Notice
-Private Power Pole
-Overhead / Underground Mains
-Switchboard / 3-Phase Upgrade
-Smart Metering / Solar Metering
-Other / Emergency Callout
-
-Job Details
-Submit Enquiry
-
-
-Level 2 Electrical Services • Accredited Service Provider • 0421 336 049
-© 2026 Level 2 Electrical. All rights reserved.
-(function () {
-var headerLocation = document.getElementById("header-location");
-var heroLocation = document.getElementById("hero-location");
-var badge = document.getElementById("asp-badge");
-var suburbInput = document.getElementById("suburb");
-var hasRealIpLocation = false;
-function updateLocationUI(suburb, postcode, isExactIp) {
-if (!suburb) return;
-if (hasRealIpLocation && !isExactIp) return;
-var cleanSuburb = String(suburb).trim();
-if (!cleanSuburb) return;
-if (isExactIp) {
-hasRealIpLocation = true;
-}
-document.title = "Level 2 Electrical in " + cleanSuburb + " | Accredited Service Provider (ASP)";
-if (headerLocation) {
-headerLocation.textContent = " in " + cleanSuburb;
-}
-if (heroLocation) {
-heroLocation.textContent = " in " + cleanSuburb;
-}
-if (badge) {
-badge.textContent = "Accredited Service Provider (ASP Level 2) in " + cleanSuburb;
-}
-if (suburbInput && (!suburbInput.value || isExactIp)) {
-suburbInput.value = postcode ? cleanSuburb + " " + postcode : cleanSuburb;
-}
-}
-// Layer 1: URL parameter override (e.g., ?suburb=Parramatta)
-var params = new URLSearchParams(window.location.search);
-var urlSuburb = params.get("suburb") || params.get("city") || params.get("location");
-if (urlSuburb) {
-updateLocationUI(urlSuburb, "", true);
-return;
-}
-// Layer 2: Instant Timezone Fallback (works even with strict ad-blockers or offline)
-try {
-var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-if (tz.indexOf("/") !== -1) {
-var tzCity = tz.split("/").pop().replace(/_/g, " ");
-if (tzCity) {
-updateLocationUI(tzCity, "", false);
-}
-}
-} catch (e) {}
-// Layer 3: Parallel IP Geolocation APIs (upgrades to exact suburb/city when available)
-var endpoints = [
-{
-url: "db-ip.com",
-parse: function (d) { return { suburb: d.city, postcode: "" }; }
-},
-{
-url: "ipapi.co",
-parse: function (d) { return { suburb: d.city, postcode: d.postal }; }
-},
-{
-url: "ipwho.is",
-parse: function (d) { return d.success ? { suburb: d.city, postcode: d.postal } : null; }
-},
-{
-url: "geojs.io",
-parse: function (d) { return { suburb: d.city, postcode: "" }; }
-}
-];
-endpoints.forEach(function (ep) {
-fetch(ep.url)
-.then(function (res) { return res.json(); })
-.then(function (data) {
-var parsed = ep.parse(data);
-if (parsed && parsed.suburb) {
-updateLocationUI(parsed.suburb, parsed.postcode, true);
-}
-})
-.catch(function () {});
-});
-})();
+</body>
+</html>

@@ -294,19 +294,19 @@
     <nav>
       <a href="#services">Services</a>
       <a href="#quote">Request a Quote</a>
-      <a href="tel:0400000000" class="nav-cta">Call 0400 000 000</a>
+      <a href="tel:0449989595" class="nav-cta">Call 0449 989 595</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
       <div class="hero-inner">
-        <span class="badge">Accredited Service Provider (ASP Level 2)</span>
+        <span class="badge" id="asp-badge">Accredited Service Provider (ASP Level 2)</span>
         <h1>Licensed Level 2 Electricians for Residential &amp; Commercial Power</h1>
         <p>Safe, compliant overhead and underground power connections, private power poles, switchboard upgrades, and urgent electrical defect rectifications.</p>
         <div class="hero-buttons">
           <a href="#quote" class="btn">Get a Free Quote</a>
-          <a href="tel:0400000000" class="btn btn-outline">24/7 Emergency Callout</a>
+          <a href="tel:0449989595" class="btn btn-outline">24/7 Emergency: 0449 989 595</a>
         </div>
       </div>
     </section>
@@ -385,3 +385,45 @@
               <option value="" disabled selected>Select a Level 2 service...</option>
               <option value="Defect Notice">Electrical Defect Notice</option>
               <option value="Private Power Pole">Private Power Pole</option>
+Overhead / Underground Mains
+Switchboard / 3-Phase Upgrade
+Smart Metering / Solar Metering
+Other / Emergency Callout
+
+Job Details
+Submit Enquiry
+
+
+Level 2 Electrical Services • Accredited Service Provider • 0449 989 595
+© 2026 Level 2 Electrical. All rights reserved.
+(function () {
+const badge = document.getElementById("asp-badge");
+const suburbInput = document.getElementById("suburb");
+function applyVisitorLocation(suburb, postcode) {
+if (!suburb) return;
+if (badge) {
+badge.textContent = "Accredited Service Provider (ASP Level 2) in " + suburb;
+}
+if (suburbInput && !suburbInput.value) {
+suburbInput.value = postcode ? suburb + " " + postcode : suburb;
+}
+}
+fetch("ipwho.is")
+.then(function (res) { return res.json(); })
+.then(function (data) {
+if (data && data.success && data.city) {
+applyVisitorLocation(data.city, data.postal);
+} else {
+return fetch("geojs.io")
+.then(function (res) { return res.json(); })
+.then(function (geo) {
+if (geo && geo.city) {
+applyVisitorLocation(geo.city, "");
+}
+});
+}
+})
+.catch(function () {
+// Keeps default badge text if offline or blocked
+});
+})();

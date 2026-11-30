@@ -57,9 +57,8 @@
     }
 
     .logo-location {
-      color: #e2e8f0;
-      font-weight: 600;
-      font-size: 1rem;
+      color: #f59e0b;
+      font-weight: 700;
     }
 
     nav {
@@ -409,16 +408,19 @@ Submit Enquiry
 Level 2 Electrical Services • Accredited Service Provider • 0421 336 049
 © 2026 Level 2 Electrical. All rights reserved.
 (function () {
-const headerLocation = document.getElementById("header-location");
-const heroLocation = document.getElementById("hero-location");
-const badge = document.getElementById("asp-badge");
-const suburbInput = document.getElementById("suburb");
-let applied = false;
-function applyVisitorLocation(suburb, postcode) {
-if (applied || !suburb) return;
-const cleanSuburb = String(suburb).trim();
+var headerLocation = document.getElementById("header-location");
+var heroLocation = document.getElementById("hero-location");
+var badge = document.getElementById("asp-badge");
+var suburbInput = document.getElementById("suburb");
+var hasRealIpLocation = false;
+function updateLocationUI(suburb, postcode, isExactIp) {
+if (!suburb) return;
+if (hasRealIpLocation && !isExactIp) return;
+var cleanSuburb = String(suburb).trim();
 if (!cleanSuburb) return;
-applied = true;
+if (isExactIp) {
+hasRealIpLocation = true;
+}
 document.title = "Level 2 Electrical in " + cleanSuburb + " | Accredited Service Provider (ASP)";
 if (headerLocation) {
 headerLocation.textContent = " in " + cleanSuburb;
@@ -429,55 +431,54 @@ heroLocation.textContent = " in " + cleanSuburb;
 if (badge) {
 badge.textContent = "Accredited Service Provider (ASP Level 2) in " + cleanSuburb;
 }
-if (suburbInput && !suburbInput.value) {
+if (suburbInput && (!suburbInput.value || isExactIp)) {
 suburbInput.value = postcode ? cleanSuburb + " " + postcode : cleanSuburb;
 }
 }
-// 1. Check URL parameter first (e.g. ?suburb=Parramatta)
-const params = new URLSearchParams(window.location.search);
-const urlSuburb = params.get("suburb") || params.get("city") || params.get("location");
+// Layer 1: URL parameter override (e.g., ?suburb=Parramatta)
+var params = new URLSearchParams(window.location.search);
+var urlSuburb = params.get("suburb") || params.get("city") || params.get("location");
 if (urlSuburb) {
-applyVisitorLocation(urlSuburb, "");
+updateLocationUI(urlSuburb, "", true);
 return;
 }
-// 2. Query multiple geolocation APIs in parallel and apply the fastest valid response
-function fetchBigDataCloud() {
-return fetch("bigdatacloud.net")
-.then(function (r) { return r.json(); })
-.then(function (d) {
-const loc = d.locality || d.city;
-if (!loc) throw new Error("No city");
-return { suburb: loc, postcode: d.postcode || "" };
-});
+// Layer 2: Instant Timezone Fallback (works even with strict ad-blockers or offline)
+try {
+var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+if (tz.indexOf("/") !== -1) {
+var tzCity = tz.split("/").pop().replace(/_/g, " ");
+if (tzCity) {
+updateLocationUI(tzCity, "", false);
 }
-function fetchIpWhoIs() {
-return fetch("ipwho.is")
-.then(function (r) { return r.json(); })
-.then(function (d) {
-if (!d.success || !d.city) throw new Error("No city");
-return { suburb: d.city, postcode: d.postal || "" };
-});
 }
-function fetchGeoJs() {
-return fetch("geojs.io")
-.then(function (r) { return r.json(); })
-.then(function (d) {
-if (!d.city) throw new Error("No city");
-return { suburb: d.city, postcode: "" };
-});
+} catch (e) {}
+// Layer 3: Parallel IP Geolocation APIs (upgrades to exact suburb/city when available)
+var endpoints = [
+{
+url: "db-ip.com",
+parse: function (d) { return { suburb: d.city, postcode: "" }; }
+},
+{
+url: "ipapi.co",
+parse: function (d) { return { suburb: d.city, postcode: d.postal }; }
+},
+{
+url: "ipwho.is",
+parse: function (d) { return d.success ? { suburb: d.city, postcode: d.postal } : null; }
+},
+{
+url: "geojs.io",
+parse: function (d) { return { suburb: d.city, postcode: "" }; }
 }
-function fetchFreeIpApi() {
-return fetch("freeipapi.com")
-.then(function (r) { return r.json(); })
-.then(function (d) {
-if (!d.cityName) throw new Error("No city");
-return { suburb: d.cityName, postcode: d.zipCode || "" };
-});
+];
+endpoints.forEach(function (ep) {
+fetch(ep.url)
+.then(function (res) { return res.json(); })
+.then(function (data) {
+var parsed = ep.parse(data);
+if (parsed && parsed.suburb) {
+updateLocationUI(parsed.suburb, parsed.postcode, true);
 }
-[fetchBigDataCloud(), fetchIpWhoIs(), fetchGeoJs(), fetchFreeIpApi()].forEach(function (promise) {
-promise
-.then(function (res) {
-applyVisitorLocation(res.suburb, res.postcode);
 })
 .catch(function () {});
 });

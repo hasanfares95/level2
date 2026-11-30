@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Level 2 Electrician | Accredited Service Provider (ASP)</title>
+  <title>Level 2 Electrical | Accredited Service Provider (ASP)</title>
   <style>
     :root {
       --bg-dark: #0f172a;
@@ -302,7 +302,7 @@
     <section class="hero">
       <div class="hero-inner">
         <span class="badge" id="asp-badge">Accredited Service Provider (ASP Level 2)</span>
-        <h1>Licensed Level 2 Electricians for Residential &amp; Commercial Power</h1>
+        <h1 id="hero-title">Level 2 Electrical &amp; Accredited Power Services</h1>
         <p>Safe, compliant overhead and underground power connections, private power poles, switchboard upgrades, and urgent electrical defect rectifications.</p>
         <div class="hero-buttons">
           <a href="#quote" class="btn">Get a Free Quote</a>
@@ -398,9 +398,14 @@ Level 2 Electrical Services • Accredited Service Provider • 0449 989 595
 © 2026 Level 2 Electrical. All rights reserved.
 (function () {
 const badge = document.getElementById("asp-badge");
+const heroTitle = document.getElementById("hero-title");
 const suburbInput = document.getElementById("suburb");
 function applyVisitorLocation(suburb, postcode) {
 if (!suburb) return;
+document.title = "Level 2 Electrical in " + suburb + " | Accredited Service Provider (ASP)";
+if (heroTitle) {
+heroTitle.textContent = "Level 2 Electrical in " + suburb;
+}
 if (badge) {
 badge.textContent = "Accredited Service Provider (ASP Level 2) in " + suburb;
 }
@@ -408,6 +413,14 @@ if (suburbInput && !suburbInput.value) {
 suburbInput.value = postcode ? suburb + " " + postcode : suburb;
 }
 }
+// Check if a suburb is passed in the URL (e.g. ?suburb=Parramatta) first
+const params = new URLSearchParams(window.location.search);
+const urlSuburb = params.get("suburb") || params.get("city");
+if (urlSuburb) {
+applyVisitorLocation(urlSuburb, "");
+return;
+}
+// Otherwise automatically detect visitor location
 fetch("ipwho.is")
 .then(function (res) { return res.json(); })
 .then(function (data) {
@@ -424,6 +437,6 @@ applyVisitorLocation(geo.city, "");
 }
 })
 .catch(function () {
-// Keeps default badge text if offline or blocked
+// Keeps default title if blocked by VPN/adblocker
 });
 })();

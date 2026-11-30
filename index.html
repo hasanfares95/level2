@@ -82,12 +82,26 @@
         statusEl.textContent = "Servicing " + suburb;
       }
 
-      function photonLookup(lat, lon) {
-        fetch("https://komoot.io" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon))
+      function validSuburb(name) {
+        return name && name.trim().toLowerCase() !== "sydney" ? name.trim() : "";
+      }
+
+      function bigDataFallback(lat, lon) {
+        var url = "https://bigdatacloud.net" +
+          encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&localityLanguage=en";
+        fetch(url)
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            var p = d && d.features && d.features[0] && d.features[0].properties;
-            var place = p && (p.suburb || p.district || p.locality || p.city);
+            var place = validSuburb(d && d.locality);
+            if (!place && d && d.localityInfo && Array.isArray(d.localityInfo.administrative)) {
+              for (var i = d.localityInfo.administrative.length - 1; i >= 0; i--) {
+                var candidate = validSuburb(d.localityInfo.administrative[i].name);
+                if (candidate && d.localityInfo.administrative[i].adminLevel >= 8) {
+                  place = candidate;
+                  break;
+                }
+              }
+            }
             if (place) setSuburb(place);
             else statusEl.textContent = "Servicing Greater Sydney";
           })
@@ -96,18 +110,35 @@
           });
       }
 
-      function coordsToSuburb(lat, lon) {
-        var url = "https://bigdatacloud.net" +
-          encodeURIComponent(lat) + "&longitude=" + encodeURIComponent(lon) + "&localityLanguage=en";
-        fetch(url)
+      function photonFallback(lat, lon) {
+        fetch("https://komoot.io" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon))
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            var place = d && (d.locality || d.city);
+            var first = d && Array.isArray(d.features) ? d.features.at(0) : null;
+            var p = first && first.properties;
+            var place = p && (validSuburb(p.district) || validSuburb(p.suburb) || validSuburb(p.locality) || validSuburb(p.town));
             if (place) setSuburb(place);
-            else photonLookup(lat, lon);
+            else bigDataFallback(lat, lon);
           })
           .catch(function () {
-            photonLookup(lat, lon);
+            bigDataFallback(lat, lon);
+          });
+      }
+
+      function coordsToSuburb(lat, lon) {
+        var url = "https://openstreetmap.org" +
+          encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
+        fetch(url, { headers: { "Accept-Language": "en-AU,en" } })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var a = (d && d.address) || {};
+            var place = validSuburb(a.suburb) || validSuburb(a.town) || validSuburb(a.village) ||
+              validSuburb(a.neighbourhood) || validSuburb(a.quarter) || validSuburb(a.city_district);
+            if (place) setSuburb(place);
+            else photonFallback(lat, lon);
+          })
+          .catch(function () {
+            photonFallback(lat, lon);
           });
       }
 
@@ -116,7 +147,7 @@
           if (fromClick) statusEl.textContent = "Location not supported on this browser";
           return;
         }
-        statusEl.textContent = "Checking your location...";
+        statusEl.textContent = "Pinpointing your exact suburb...";
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             coordsToSuburb(pos.coords.latitude, pos.coords.longitude);
@@ -128,7 +159,7 @@
               statusEl.textContent = "Servicing Greater Sydney";
             }
           },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
         );
       }
 

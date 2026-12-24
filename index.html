@@ -552,13 +552,21 @@ font-size: 0.92rem;
 }
 }
 </style>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=AW-1040568554"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'AW-1040568554');
-  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=AW-1040568554"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  // 1. Initialize your Google Ads tag (required)
+  gtag('config', 'AW-1040568554');
+
+  // 2. Swap 0421 336 049 with a Google forwarding number
+  gtag('config', 'AW-1040568554/L1JACOv6udIdEOqhl_AD', {
+    'phone_conversion_number': '0421 336 049'
+  });
+</script>
+
 </head>
 <body>
 

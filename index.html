@@ -874,9 +874,11 @@ font-size: 0.92rem;
     })();
   </script>
 
-  <script>
+     <script>
     document.querySelectorAll('a[href^="tel:"]').forEach(function (link) {
-      link.addEventListener('click', function () {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var dialUrl = link.getAttribute('href');
         var eyebrow = document.getElementById('eyebrow-loc');
         var pageSuburb = eyebrow ? eyebrow.textContent.trim() : document.title;
 
@@ -895,6 +897,10 @@ font-size: 0.92rem;
             keepalive: true
           });
         }
+
+        setTimeout(function () {
+          window.location = dialUrl;
+        }, 150);
       });
     });
   </script>

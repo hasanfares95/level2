@@ -607,6 +607,10 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'AW-1040568554');
+        gtag('config', 'AW-1040568554/L1JACOv6udIdEOqhl_AD', {
+      'phone_conversion_number': '0421 336 049'
+    });
+
   </script>
 </head>
 <body>
@@ -819,30 +823,54 @@
   <div class="sticky-bottom-bar">
     <a href="tel:0421336049" class="sticky-call-btn">Call 24/7 &bull; 0421 336 049</a>
   </div>
-<script>
-  document.querySelectorAll('a[href^="tel:"]').forEach(function (link) {
-    link.addEventListener('click', function () {
-      var eyebrow = document.getElementById('eyebrow-loc');
-      var pageSuburb = eyebrow ? eyebrow.textContent.trim() : document.title;
+ <script>
+    document.querySelectorAll('a[href^="tel:"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var dialUrl = link.getAttribute('href');
+        var eyebrow = document.getElementById('eyebrow-loc');
+        var pageSuburb = eyebrow ? eyebrow.textContent.trim() : document.title;
+        var buttonText = link.textContent.trim() || 'Banner/Logo Call';
 
-      var payload = JSON.stringify({
-        pageSuburb: pageSuburb,
-        pagePath: window.location.pathname,
-        buttonText: link.textContent.trim() || 'Banner/Logo Call'
-      });
-
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/call-log', payload);
-      } else {
-        fetch('/api/call-log', {
-          method: 'POST',
-          body: payload,
-          keepalive: true
+        // 1. Send suburb log to Cloudflare
+        var payload = JSON.stringify({
+          pageSuburb: pageSuburb,
+          pagePath: window.location.pathname,
+          buttonText: buttonText
         });
-      }
+
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon('/api/call-log', payload);
+        } else {
+          fetch('/api/call-log', {
+            method: 'POST',
+            body: payload,
+            keepalive: true
+          });
+        }
+
+        // 2. Open phone dialer safely (runs once after 250ms max)
+        var opened = false;
+        function openDialer() {
+          if (!opened) {
+            opened = true;
+            window.location = dialUrl;
+          }
+        }
+
+        // 3. Fire Google Ads call conversion on every button tap
+        if (typeof gtag === 'function') {
+          gtag('event', 'conversion', {
+            'send_to': 'AW-1040568554/L1JACOv6udIdEOqhl_AD',
+            'event_callback': openDialer
+          });
+          setTimeout(openDialer, 250);
+        } else {
+          openDialer();
+        }
+      });
     });
-  });
-</script>
+  </script>
 
 </body>
 </html>

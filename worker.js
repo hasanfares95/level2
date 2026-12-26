@@ -31,7 +31,7 @@ export default {
       return new Response("ok", { status: 200 });
     }
 
-    // 3. Serve matching suburb page for any https://level2electriciannsw.com.au link
+    // 3. Serve matching static suburb page for any [suburb].level2electriciannsw.com.au link
     const rootDomain = "level2electriciannsw.com.au";
     if (
       hostname.endsWith("." + rootDomain) &&
@@ -39,11 +39,18 @@ export default {
       (url.pathname === "/" || url.pathname === "")
     ) {
       const subSlug = hostname.slice(0, -(rootDomain.length + 1));
-      const suburbAssetUrl = new URL(`/${subSlug}.html`, url.origin);
-      const suburbResponse = await env.ASSETS.fetch(new Request(suburbAssetUrl, request));
 
-      if (suburbResponse.status === 200) {
-        return suburbResponse;
+      // Try clean URL first (e.g. /bexley), then .html fallback
+      let res = await env.ASSETS.fetch(new Request(`https://${rootDomain}/${subSlug}`));
+      if (!res.ok) {
+        res = await env.ASSETS.fetch(new Request(`https://${rootDomain}/${subSlug}.html`));
+      }
+
+      if (res.ok) {
+        return new Response(res.body, {
+          status: 200,
+          headers: res.headers
+        });
       }
     }
 
